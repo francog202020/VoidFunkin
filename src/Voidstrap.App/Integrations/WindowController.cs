@@ -95,7 +95,8 @@ public sealed partial class WindowController : IDisposable
         {
             if (_disposed)
                 return;
-            if (!prop.WindowControlEnabled)
+            if (!prop.WindowControlEnabled
+                || (!prop.WindowControlAllowAll && !prop.WindowControlAllowedUniverses.Contains(_universeId)))
                 _wanted = default;
             if (!prop.WindowControlMove)
             {
