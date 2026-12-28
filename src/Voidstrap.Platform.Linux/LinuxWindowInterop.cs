@@ -2151,6 +2151,35 @@ public static partial class LinuxWindowInterop
 		}
 	}
 
+	public static bool TrySetDecorated(nint window)
+	{
+		nint display = Display;
+		if (display == 0 || window == 0)
+			return false;
+
+		try
+		{
+			nint hints = XInternAtom(display, "_MOTIF_WM_HINTS", false);
+			if (hints == 0)
+				return false;
+			_ = XDeleteProperty(display, window, hints);
+			_ = XFlush(display);
+			return true;
+		}
+		catch (DllNotFoundException)
+		{
+			return false;
+		}
+		catch (EntryPointNotFoundException)
+		{
+			return false;
+		}
+		catch (Exception)
+		{
+			return false;
+		}
+	}
+
 	public static bool TryGetPointerPosition(out int x, out int y)
 	{
 		return TryGetPointerPosition(out x, out y, out _);

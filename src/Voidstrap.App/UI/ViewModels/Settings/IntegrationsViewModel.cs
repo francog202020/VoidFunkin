@@ -43,6 +43,27 @@ public class IntegrationsViewModel : NotifyPropertyChangedViewModel, IDisposable
     private CustomIntegration? _selectedCustomIntegration;
 
     public ICommand AddIntegrationCommand => new RelayCommand(AddIntegration);
+    public ICommand AddWindowControlUniverseCommand => new RelayCommand(AddWindowControlUniverse);
+
+    public ICommand RemoveWindowControlUniverseCommand => new RelayCommand(RemoveWindowControlUniverse);
+
+    public ObservableCollection<long> WindowControlAllowedUniverses { get; } = new(App.Settings.Prop.WindowControlAllowedUniverses);
+
+    private string _windowControlUniverseInput = string.Empty;
+
+    private long? _selectedWindowControlUniverse;
+
+    public string WindowControlUniverseInput
+    {
+        get => _windowControlUniverseInput;
+        set => SetProperty(ref _windowControlUniverseInput, value);
+    }
+
+    public long? SelectedWindowControlUniverse
+    {
+        get => _selectedWindowControlUniverse;
+        set => SetProperty(ref _selectedWindowControlUniverse, value);
+    }
 
     public ICommand DeleteIntegrationCommand => new RelayCommand(DeleteIntegration);
 
@@ -906,6 +927,40 @@ public class IntegrationsViewModel : NotifyPropertyChangedViewModel, IDisposable
             App.Settings.Prop.WindowControlTransparency = value;
             SaveAppSetting(nameof(WindowControlTransparency));
         }
+    }
+
+    public bool WindowControlAllowAll
+    {
+        get => App.Settings.Prop.WindowControlAllowAll;
+        set
+        {
+            if (App.Settings.Prop.WindowControlAllowAll == value)
+                return;
+            App.Settings.Prop.WindowControlAllowAll = value;
+            SaveAppSetting(nameof(WindowControlAllowAll));
+        }
+    }
+
+    private void AddWindowControlUniverse()
+    {
+        if (!long.TryParse(WindowControlUniverseInput, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out long universeId) || universeId <= 0)
+            return;
+        if (!WindowControlAllowedUniverses.Contains(universeId))
+            WindowControlAllowedUniverses.Add(universeId);
+        App.Settings.Prop.WindowControlAllowedUniverses = WindowControlAllowedUniverses.ToList();
+        App.Settings.Prop.WindowControlDeniedUniverses.Remove(universeId);
+        WindowControlUniverseInput = string.Empty;
+        SaveAppSetting(nameof(WindowControlAllowedUniverses));
+    }
+
+    private void RemoveWindowControlUniverse()
+    {
+        if (SelectedWindowControlUniverse is not long universeId)
+            return;
+        WindowControlAllowedUniverses.Remove(universeId);
+        App.Settings.Prop.WindowControlAllowedUniverses = WindowControlAllowedUniverses.ToList();
+        SaveAppSetting(nameof(WindowControlAllowedUniverses));
+        SelectedWindowControlUniverse = null;
     }
 
     public bool DiscordInvitesEnabled

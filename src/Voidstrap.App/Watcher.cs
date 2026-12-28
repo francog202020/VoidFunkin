@@ -54,6 +54,8 @@ public partial class Watcher : IDisposable
 
     public WindowController? WindowController;
 
+    private Voidstrap.Integrations.LinuxWindowController? _linuxWindowController;
+
     public HistoryPersister? HistoryPersister;
 
     public ServerMatchmaker? ServerMatchmaker;
@@ -154,6 +156,8 @@ public partial class Watcher : IDisposable
                 IntegrationWatcher = new IntegrationWatcher(ActivityWatcher);
                 if (Voidstrap.Utility.Platform.IsWindows)
                     WindowController = new WindowController(ActivityWatcher, _watcherData.ProcessId, FindControlledWindow, ApplyGameTitle);
+                else if (Voidstrap.Utility.Platform.UsesLinuxHost)
+                    _linuxWindowController = new Voidstrap.Integrations.LinuxWindowController(ActivityWatcher);
                 HistoryPersister = new HistoryPersister(ActivityWatcher);
                 ServerMatchmaker = new ServerMatchmaker(ActivityWatcher, this);
             }
@@ -346,6 +350,7 @@ public partial class Watcher : IDisposable
         Voidstrap.KeyRouting.SnapTapHook.ApplyFromSettings();
         _notifyIcon?.RefreshGameJoinSubscription();
         WindowController?.ApplySettings();
+        _linuxWindowController?.ApplySettings();
         Voidstrap.Integrations.Overlays.OverlayHub.Refresh();
         RunOnApplicationDispatcher(ReconcileRuntimeSessionWindows);
         MenuContainer.SyncClipperHotkey();
@@ -475,6 +480,8 @@ public partial class Watcher : IDisposable
         IntegrationWatcher ??= new IntegrationWatcher(ActivityWatcher);
         if (Voidstrap.Utility.Platform.IsWindows)
             WindowController ??= new WindowController(ActivityWatcher, _watcherData.ProcessId, FindControlledWindow, ApplyGameTitle);
+        else if (Voidstrap.Utility.Platform.UsesLinuxHost)
+            _linuxWindowController ??= new Voidstrap.Integrations.LinuxWindowController(ActivityWatcher);
         HistoryPersister ??= new HistoryPersister(ActivityWatcher);
         ServerMatchmaker ??= new ServerMatchmaker(ActivityWatcher, this);
         if (ServerMatchmaker != null)
@@ -489,6 +496,8 @@ public partial class Watcher : IDisposable
         HistoryPersister = null;
         WindowController?.Dispose();
         WindowController = null;
+        _linuxWindowController?.Dispose();
+        _linuxWindowController = null;
         IntegrationWatcher?.Dispose();
         IntegrationWatcher = null;
         RichPresence?.Dispose();
@@ -1476,6 +1485,8 @@ public partial class Watcher : IDisposable
         {
             WindowController?.Dispose();
             WindowController = null;
+            _linuxWindowController?.Dispose();
+            _linuxWindowController = null;
         }
         catch { }
         try

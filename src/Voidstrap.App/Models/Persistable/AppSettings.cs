@@ -359,6 +359,9 @@ namespace Voidstrap.Models.Persistable
         public bool WindowControlMove { get; set; } = true;
         public bool WindowControlTitle { get; set; } = true;
         public bool WindowControlTransparency { get; set; } = true;
+        public bool WindowControlAllowAll { get; set; } = false;
+        public List<long> WindowControlAllowedUniverses { get; set; } = [];
+        public List<long> WindowControlDeniedUniverses { get; set; } = [];
         public bool ShowDiscordPartySize { get; set; } = true;
         public bool ShowAccountOnRichPresence { get; set; } = true;
         public bool ShowServerDetails { get; set; } = true;

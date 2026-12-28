@@ -78,6 +78,7 @@ public partial class IntegrationsPage : UiPage
     private void UpdateRuntimeTabs()
     {
         bool linux = Voidstrap.Utility.Platform.UsesLinuxHost;
+        WindowControlTabItem.Visibility = Voidstrap.Utility.Platform.IsMacOS ? Visibility.Collapsed : Visibility.Visible;
         string runtime = Voidstrap.Utility.LinuxRuntimeChoice.PageRuntime;
         bool rosemary = linux && string.Equals(runtime, Voidstrap.Utility.LinuxRuntimeChoice.Rosemary, StringComparison.OrdinalIgnoreCase);
         bool mocktail = linux && string.Equals(runtime, Voidstrap.Utility.LinuxRuntimeChoice.Mocktail, StringComparison.OrdinalIgnoreCase);

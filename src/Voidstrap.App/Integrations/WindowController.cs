@@ -95,7 +95,8 @@ public sealed partial class WindowController : IDisposable
         {
             if (_disposed)
                 return;
-            if (!prop.WindowControlEnabled)
+            if (!prop.WindowControlEnabled
+                || (!prop.WindowControlAllowAll && !prop.WindowControlAllowedUniverses.Contains(_universeId)))
                 _wanted = default;
             if (!prop.WindowControlMove)
             {
@@ -137,6 +138,14 @@ public sealed partial class WindowController : IDisposable
         if (!Handles(message.Command))
             return;
         AppSettings prop = App.Settings.Prop;
+        if (message.Command == "RequestWindowPermission")
+        {
+            RequestPermission();
+            return;
+        }
+        long universeId = _activityWatcher.Data.UniverseId;
+        if (!prop.WindowControlAllowAll && !prop.WindowControlAllowedUniverses.Contains(universeId))
+            return;
         bool allowed =
             prop.WindowControlEnabled
             && message.Command switch
@@ -181,6 +190,41 @@ public sealed partial class WindowController : IDisposable
             _activityWatcher.ReadFasterFor(message.Command == "StartWindow" ? AnnouncedReadTime : ActiveReadTime);
             _signal.Set();
         }
+    }
+
+    private void RequestPermission()
+    {
+        long universeId = _activityWatcher.Data.UniverseId;
+        AppSettings settings = App.Settings.Prop;
+        if (!settings.WindowControlEnabled || universeId <= 0 || settings.WindowControlAllowAll
+            || settings.WindowControlAllowedUniverses.Contains(universeId)
+            || settings.WindowControlDeniedUniverses.Contains(universeId))
+            return;
+
+        System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_disposed || !App.Settings.Prop.WindowControlEnabled)
+                return;
+
+            System.Windows.MessageBoxResult result = Voidstrap.UI.Frontend.ShowMessageBox(
+                $"Allow this game (Universe ID {universeId}) to control the Roblox window? You can revoke access in VoidFunkin settings.",
+                System.Windows.MessageBoxImage.Question,
+                System.Windows.MessageBoxButton.YesNo);
+
+            AppSettings current = App.Settings.Prop;
+            if (result == System.Windows.MessageBoxResult.Yes)
+            {
+                if (!current.WindowControlAllowedUniverses.Contains(universeId))
+                    current.WindowControlAllowedUniverses.Add(universeId);
+                current.WindowControlDeniedUniverses.Remove(universeId);
+            }
+            else if (!current.WindowControlDeniedUniverses.Contains(universeId))
+            {
+                current.WindowControlDeniedUniverses.Add(universeId);
+            }
+            App.Settings.SaveDeferred();
+            ApplySettings();
+        }));
     }
 
     private void MergeWindow(WindowMessage? data)
@@ -286,7 +330,8 @@ public sealed partial class WindowController : IDisposable
     private static void UpdateMarkers(WindowControlMarkers markers, long universeId, bool closing)
     {
         AppSettings prop = App.Settings.Prop;
-        if (closing || !prop.WindowControlEnabled)
+        if (closing || !prop.WindowControlEnabled
+            || (!prop.WindowControlAllowAll && !prop.WindowControlAllowedUniverses.Contains(universeId)))
             markers.Remove();
         else
             markers.Publish(universeId, prop.WindowControlMove, prop.WindowControlTitle, prop.WindowControlTransparency);
