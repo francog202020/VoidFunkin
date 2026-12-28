@@ -153,10 +153,10 @@ internal sealed class LinuxWindowController : IDisposable
     private void RequestPermission()
     {
         long universeId = _activityWatcher.Data.UniverseId;
-        if (universeId <= 0 || IsAllowed(universeId))
+        var settings = App.Settings.Prop;
+        if (!settings.WindowControlEnabled || universeId <= 0 || IsAllowed(universeId))
             return;
 
-        var settings = App.Settings.Prop;
         if (settings.WindowControlDeniedUniverses.Contains(universeId))
             return;
 
