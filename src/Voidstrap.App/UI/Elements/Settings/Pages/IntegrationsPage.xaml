@@ -216,7 +216,7 @@
         </StackPanel>
       </TabItem>
 
-      <TabItem Visibility="Visible">
+      <TabItem x:Name="WindowControlTabItem" Visibility="Visible">
         <TabItem.Header>
           <StackPanel Orientation="Horizontal">
             <ui:SymbolIcon Symbol="WindowWrench24" Margin="0,0,6,0" />
