@@ -223,6 +223,7 @@ public sealed partial class WindowController : IDisposable
                 current.WindowControlDeniedUniverses.Add(universeId);
             }
             App.Settings.SaveDeferred();
+            ApplySettings();
         }));
     }
 
@@ -329,7 +330,8 @@ public sealed partial class WindowController : IDisposable
     private static void UpdateMarkers(WindowControlMarkers markers, long universeId, bool closing)
     {
         AppSettings prop = App.Settings.Prop;
-        if (closing || !prop.WindowControlEnabled)
+        if (closing || !prop.WindowControlEnabled
+            || (!prop.WindowControlAllowAll && !prop.WindowControlAllowedUniverses.Contains(universeId)))
             markers.Remove();
         else
             markers.Publish(universeId, prop.WindowControlMove, prop.WindowControlTitle, prop.WindowControlTransparency);
