@@ -52,7 +52,7 @@ internal sealed class LinuxWindowController : IDisposable
             if (_disposed)
                 return;
             _activityWatcher.ExpectsGameMessages = App.Settings.Prop.WindowControlEnabled;
-            if (!App.Settings.Prop.WindowControlEnabled)
+            if (!App.Settings.Prop.WindowControlEnabled || !IsAllowed(_activityWatcher.Data.UniverseId))
                 RestoreAll();
         }
     }
