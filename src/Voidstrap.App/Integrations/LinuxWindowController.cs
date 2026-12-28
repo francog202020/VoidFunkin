@@ -73,7 +73,6 @@ internal sealed class LinuxWindowController : IDisposable
         {
             RestoreAll();
             _universeId = 0;
-            _started = false;
             _window = 0;
         }
     }
