@@ -32,12 +32,10 @@ internal sealed class LinuxWindowController : IDisposable
     private int _originalWidth;
     private int _originalHeight;
     private string _originalTitle = "Roblox";
-    private long _universeId;
 
     public LinuxWindowController(ActivityWatcher activityWatcher)
     {
         _activityWatcher = activityWatcher;
-        _universeId = activityWatcher.Data.UniverseId;
         _activityWatcher.OnRPCMessage += OnRpcMessage;
         _activityWatcher.OnGameJoin += OnGameJoin;
         _activityWatcher.OnGameLeave += OnGameLeave;
@@ -62,7 +60,6 @@ internal sealed class LinuxWindowController : IDisposable
         lock (_gate)
         {
             RestoreAll();
-            _universeId = _activityWatcher.Data.UniverseId;
             _window = 0;
         }
     }
@@ -72,7 +69,6 @@ internal sealed class LinuxWindowController : IDisposable
         lock (_gate)
         {
             RestoreAll();
-            _universeId = 0;
             _window = 0;
         }
     }
