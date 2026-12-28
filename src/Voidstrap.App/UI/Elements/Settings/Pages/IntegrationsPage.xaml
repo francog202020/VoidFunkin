@@ -216,7 +216,7 @@
         </StackPanel>
       </TabItem>
 
-      <TabItem Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
+      <TabItem Visibility="Visible">
         <TabItem.Header>
           <StackPanel Orientation="Horizontal">
             <ui:SymbolIcon Symbol="WindowWrench24" Margin="0,0,6,0" />
@@ -239,6 +239,21 @@
           <controls:OptionControl Header="{resources:Loc Menu_Integrations_WindowControl_Transparency_Title}" Description="{resources:Loc Menu_Integrations_WindowControl_Transparency_Description}" IsEnabled="{Binding WindowControlActive, Mode=OneWay}">
             <ui:ToggleSwitch IsChecked="{Binding WindowControlTransparency, Mode=TwoWay}" />
           </controls:OptionControl>
+          <controls:OptionControl Header="Allow every game" Description="When enabled, any game can send window-control commands. Turn this off to use the per-game allowlist." IsEnabled="{Binding WindowControlActive, Mode=OneWay}">
+            <ui:ToggleSwitch IsChecked="{Binding WindowControlAllowAll, Mode=TwoWay}" />
+          </controls:OptionControl>
+          <Border Margin="0,8,0,0" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" IsEnabled="{Binding WindowControlActive, Mode=OneWay}">
+            <StackPanel>
+              <TextBlock FontSize="14" FontWeight="Medium" Text="Games allowed for window control" />
+              <TextBlock Margin="0,3,0,8" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Add a game's Universe ID. Games can also request permission while running." TextWrapping="Wrap" />
+              <DockPanel LastChildFill="False">
+                <TextBox Width="220" Margin="0,0,8,0" VerticalContentAlignment="Center" Text="{Binding WindowControlUniverseInput, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Content="Add" Command="{Binding AddWindowControlUniverseCommand}" />
+              </DockPanel>
+              <ListBox Margin="0,8,0,0" Height="96" ItemsSource="{Binding WindowControlAllowedUniverses}" SelectedItem="{Binding SelectedWindowControlUniverse, Mode=TwoWay}" />
+              <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="Remove selected game" Command="{Binding RemoveWindowControlUniverseCommand}" />
+            </StackPanel>
+          </Border>
           <ui:CardAction Margin="0,8,0,0" Icon="DocumentTextToolbox24" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://wiki.voidstrapp.pages.dev/guides/window-control/">
             <StackPanel>
               <TextBlock FontSize="14" Text="{resources:Loc Menu_Integrations_WindowControl_Guide_Title}" FontWeight="Medium" />
