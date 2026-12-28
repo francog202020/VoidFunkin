@@ -62,32 +62,28 @@ If you already cloned the repository without submodules, initialize them with:
 git submodule update --init --recursive
 ```
 
-### Publish a Linux build
+### Build a Linux version
 
 From the repository root, run:
 
 ```bash
-dotnet publish src/Voidstrap.Cross/Voidstrap.Cross.csproj \
-  -c Release \
-  -r linux-x64 \
-  --self-contained true \
-  -o PublishedBuilds/Linux-x64 \
-  -p:EnableWindowsTargeting=true
+bash ./build-linux.sh
 ```
 
-The published executable should be at:
+The script checks for the required tools, initializes Git submodules, and publishes a self-contained Linux x64 build to `PublishedBuilds/Linux-x64`.
 
-```text
-PublishedBuilds/Linux-x64/Voidstrap
-```
-
-Run it with:
+You can also choose the target architecture and build configuration:
 
 ```bash
-./PublishedBuilds/Linux-x64/Voidstrap
+bash ./build-linux.sh linux-arm64 Release
+bash ./build-linux.sh linux-x64 Debug
 ```
 
-For other architectures, change the runtime identifier (RID) to the target supported by your environment, such as `linux-arm64`. Native dependencies may need to be built for that target as well.
+Supported runtime IDs are `linux-x64` and `linux-arm64`. The published executable should be at `PublishedBuilds/<runtime-id>/Voidstrap`; run it with:
+
+```bash
+./PublishedBuilds/linux-x64/Voidstrap
+```
 
 ## Linux compatibility notes
 
