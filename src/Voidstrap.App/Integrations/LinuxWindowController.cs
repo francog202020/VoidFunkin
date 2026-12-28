@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Text.Json;
 using System.Windows;
 using Voidstrap.Models.VoidstrapRPC;
@@ -23,7 +22,9 @@ internal sealed class LinuxWindowController : IDisposable
     private readonly HashSet<long> _permissionPrompts = [];
     private nint _window;
     private bool _disposed;
-    private bool _started;
+    private bool _titleChanged;
+    private bool _transparencyChanged;
+    private bool _warnedColorKey;
     private bool _boundsCaptured;
     private bool _decorationsChanged;
     private int _originalX;
@@ -62,7 +63,6 @@ internal sealed class LinuxWindowController : IDisposable
         {
             RestoreAll();
             _universeId = _activityWatcher.Data.UniverseId;
-            _started = false;
             _window = 0;
         }
     }
@@ -107,13 +107,11 @@ internal sealed class LinuxWindowController : IDisposable
             switch (message.Command)
             {
                 case "StartWindow":
-                    _started = true;
                     EnsureWindow();
                     CaptureOriginalState();
                     break;
 
                 case "StopWindow":
-                    _started = false;
                     RestoreAll();
                     break;
 
@@ -282,7 +280,16 @@ internal sealed class LinuxWindowController : IDisposable
         EnsureWindow();
         if (_window == 0)
             return;
+        if (!_boundsCaptured)
+            CaptureOriginalState();
+        if (!_titleChanged)
+        {
+            _originalTitle = LinuxWindowInterop.ReadWindowTitle(_window);
+            if (string.IsNullOrWhiteSpace(_originalTitle))
+                _originalTitle = "Roblox";
+        }
         LinuxWindowInterop.TrySetWindowTitle(_window, CleanTitle(title) ?? _originalTitle);
+        _titleChanged = true;
     }
 
     private void ApplyTransparency(WindowTransparencyMessage? data)
@@ -293,13 +300,15 @@ internal sealed class LinuxWindowController : IDisposable
         if (_window == 0)
             return;
 
-        if (data.UseAlpha == false && !string.IsNullOrWhiteSpace(data.Color))
+        if (data.UseAlpha == false && !string.IsNullOrWhiteSpace(data.Color) && !_warnedColorKey)
         {
-            App.Logger.WriteLine(LOG_IDENT, "X11 window control does not support color-key transparency; applying alpha only when supplied.");
+            _warnedColorKey = true;
+            App.Logger.WriteLine(LOG_IDENT, "X11 window control does not support color-key transparency; alpha transparency is supported.");
         }
 
         double opacity = Math.Clamp(data.Transparency ?? 1, 0, 1);
         LinuxWindowInterop.TrySetWindowOpacity(_window, opacity);
+        _transparencyChanged = true;
     }
 
     private void RestoreAll()
@@ -307,11 +316,16 @@ internal sealed class LinuxWindowController : IDisposable
         RestoreBounds();
         if (_window != 0)
         {
-            LinuxWindowInterop.TrySetDecorated(_window);
-            LinuxWindowInterop.TrySetWindowOpacity(_window, 1);
-            LinuxWindowInterop.TrySetWindowTitle(_window, _originalTitle);
+            if (_decorationsChanged)
+                LinuxWindowInterop.TrySetDecorated(_window);
+            if (_transparencyChanged)
+                LinuxWindowInterop.TrySetWindowOpacity(_window, 1);
+            if (_titleChanged)
+                LinuxWindowInterop.TrySetWindowTitle(_window, _originalTitle);
         }
         _decorationsChanged = false;
+        _titleChanged = false;
+        _transparencyChanged = false;
     }
 
     private static T? Read<T>(Message message) where T : class
